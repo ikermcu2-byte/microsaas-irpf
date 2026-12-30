@@ -1,41 +1,31 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Calculadora from '@/components/Calculadora';
 
 export const metadata: Metadata = {
-  title: 'Comparador IRPF 2026 vs 2027 | renta.',
-  description: 'Comparativa de tu sueldo neto entre 2026 y 2027.',
+  title: 'Calculadora de sueldo neto e IRPF 2026 | renta.',
+  description: 'Calcula tu neto a partir del bruto, o el bruto que necesitas pedir.',
 };
 
-export default function ComparadorPage() {
+export default function Page() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="space-y-2">
-        <span className="inline-flex rounded-full border border-[#EBD9BE] bg-[#FDF6EB] px-3 py-1 text-xs font-medium text-[#9A5B13]">
-          Datos de 2027 pendientes de confirmación oficial
-        </span>
-        <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#161816]">Comparador 2026 vs 2027</h1>
-        <p className="text-sm text-[#5F5B52] sm:text-base">
-          En cuanto el BOE y las comunidades autónomas publiquen las escalas definitivas de 2027, aquí podrás comparar
-          tu sueldo neto año contra año.
+    <div className="space-y-7">
+      <div className="mx-auto max-w-2xl text-center">
+        <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#161816] sm:text-5xl">
+          ¿Cuánto cobrarás{' '}
+          <span className="relative inline-block whitespace-nowrap">
+            <span className="relative z-10">de verdad</span>
+            <span
+              aria-hidden
+              className="absolute bottom-1 left-0 -z-0 h-3 w-full -rotate-1 rounded-sm bg-[#10B981]/25"
+            />
+          </span>{' '}
+          en 2026?
+        </h1>
+        <p className="mt-3 text-sm text-[#5F5B52] sm:text-base">
+          Cálculo adaptado a las 15 comunidades de régimen común.
         </p>
       </div>
-
-      <div className="rounded-3xl border border-[#E6E0D3] bg-white p-6 shadow-sm sm:p-8">
-        <h2 className="font-serif text-xl font-semibold text-[#161816]">¿Por qué no inventamos la cifra de 2027?</h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#5F5B52]">
-          Preferimos no mostrar porcentajes provisionales ni anuncios políticos todavía no publicados oficialmente. El
-          vigilante automático del BOE comprueba cada día los cambios para que el comparador se active con cifras
-          verificadas.
-        </p>
-        <div className="mt-6">
-          <Link
-            href="/"
-            className="inline-flex rounded-2xl bg-[#134E3A] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#0E3B2B]"
-          >
-            Volver a la calculadora 2026 →
-          </Link>
-        </div>
-      </div>
+      <Calculadora />
     </div>
   );
 }

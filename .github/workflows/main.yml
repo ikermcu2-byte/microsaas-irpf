@@ -29,4 +29,3 @@ jobs:
           git add data/estado-revision.json
           git diff --cached --quiet || git commit -m "chore: BOE revisado"
           git push
-          

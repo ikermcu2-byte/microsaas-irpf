@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       <div className="mx-auto max-w-2xl text-center">
         <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#161816] sm:text-5xl">
           ¿Cuánto cobrarás{' '}
@@ -21,8 +21,8 @@ export default function Page() {
           </span>{' '}
           en 2026?
         </h1>
-        <p className="mt-4 text-base text-[#5F5B52] sm:text-lg">
-          Calculadora de IRPF y sueldo neto mensual adaptada a las 15 comunidades de régimen común.
+        <p className="mt-3 text-sm text-[#5F5B52] sm:text-base">
+          Cálculo adaptado a las 15 comunidades de régimen común.
         </p>
       </div>
       <Calculadora />

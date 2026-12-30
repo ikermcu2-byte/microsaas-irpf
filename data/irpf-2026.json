@@ -1,0 +1,27 @@
+{
+ "anio": 2026,
+ "estado": "pendiente de verificar en fuente oficial",
+ "fuentes": ["https://espanaabogados.com/tramos-irpf/","https://calculadoraslaborales.com/calculadora-nomina","Orden PJC/297/2026","Real Decreto-ley 5/2026"],
+ "estatal": [[12450,9.5],[20200,12],[35200,15],[60000,18.5],[300000,22.5],[null,24.5]],
+ "minimo": { "personal": 5550, "hijos": [2400,2700,4000,4500], "menorDe3": 2800 },
+ "ss": { "tipo": 6.5, "baseMaxMensual": 5101.2, "solidaridad": [[5611.32,0.19],[7651.8,0.21],[null,0.24]] },
+ "gastos": 2000,
+ "deduccion": { "maximo": 590.89, "desde": 17094, "ritmo": 0.2 },
+ "ccaa": {
+  "andalucia": {"nombre":"Andalucía","minimo":5790,"escala":[[13000,9.5],[21100,12],[35200,15],[60000,18.5],[null,22.5]]},
+  "aragon": {"nombre":"Aragón","minimo":5550,"escala":[[13072.5,9.5],[21210,12],[36960,15],[52500,18.5],[60000,20.5],[80000,23],[90000,24],[130000,25],[null,25.5]]},
+  "asturias": {"nombre":"Asturias","minimo":6105,"escala":[[12450,9],[17707.2,12],[33007.2,14],[53407.2,19.2],[70000,21.5],[90000,22.5],[175000,25],[null,26]]},
+  "baleares": {"nombre":"Illes Balears","minimo":5550,"escala":[[10000,9],[18000,11.25],[30000,14.25],[48000,17.5],[70000,19],[90000,21.75],[120000,22.75],[175000,23.75],[null,24.75]]},
+  "canarias": {"nombre":"Canarias","minimo":5606,"escala":[[13748,9],[19422,11.5],[35924,14],[57566,18.5],[93268,23.5],[123745,25],[null,26]]},
+  "cantabria": {"nombre":"Cantabria","minimo":5550,"escala":[[13000,8.5],[21000,11],[35200,14.5],[60000,18],[90000,22.5],[null,24.5]]},
+  "castilla-la-mancha": {"nombre":"Castilla-La Mancha","minimo":5550,"escala":[[12450,9.5],[20200,12],[35200,15],[60000,18.5],[null,22.5]]},
+  "castilla-y-leon": {"nombre":"Castilla y León","minimo":5550,"escala":[[12450,9],[20200,12],[35200,14],[53407.2,18.5],[null,21.5]]},
+  "cataluna": {"nombre":"Cataluña","minimo":5550,"escala":[[12500,9.5],[22000,12.5],[33000,16],[53000,19],[90000,21.5],[120000,23.5],[175000,24.5],[null,25.5]]},
+  "extremadura": {"nombre":"Extremadura","minimo":5550,"escala":[[12450,7.75],[20200,9.75],[24200,16],[35200,17.5],[60000,21],[80200,23.5],[99200,24],[120200,24.5],[null,25]]},
+  "galicia": {"nombre":"Galicia","minimo":5789,"escala":[[12985.35,9],[21068.6,11.65],[35200,14.9],[60000,18.4],[null,22.5]]},
+  "madrid": {"nombre":"Comunidad de Madrid","minimo":5956.65,"escala":[[13362.22,8.5],[19004.63,10.7],[35425.68,12.8],[57320.4,17.4],[null,20.5]]},
+  "murcia": {"nombre":"Región de Murcia","minimo":5550,"escala":[[12450,9.5],[20200,11.2],[34000,13.3],[60000,17.9],[null,22.5]]},
+  "rioja": {"nombre":"La Rioja","minimo":5550,"escala":[[12450,8],[20200,10.6],[35200,13.6],[40000,17.8],[50000,18.3],[60000,19],[120000,24.5],[null,27]]},
+  "valencia": {"nombre":"Comunitat Valenciana","minimo":6105,"escala":[[12000,8.8],[22000,11.7],[32000,14.6],[42000,17],[52000,19.4],[62000,21.9],[72000,24.4],[100000,26.1],[150000,27.35],[200000,28.35],[null,29.35]]}
+ }
+}

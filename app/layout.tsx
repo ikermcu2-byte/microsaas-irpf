@@ -13,12 +13,20 @@ export const metadata: Metadata = {
   description: 'Tu sueldo neto, claro y al momento.',
 };
 
+const NAV = [
+  { href: '/', label: 'Calculadora' },
+  { href: '/comparador', label: 'Comparador 26/27' },
+  { href: '/tramos', label: 'Desglose por tramos' },
+  { href: '/pagas-extra', label: 'Pagas extra' },
+  { href: '/subida-salarial', label: 'Subida salarial' },
+];
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${inter.variable} ${fraunces.variable}`}>
       <body className="min-h-screen font-sans antialiased">
-        <header className="sticky top-0 z-30 border-b border-[#E8E3D8]/80 bg-[#FBF9F4]/85 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
+        <header className="sticky top-0 z-30 border-b border-[#E8E3D8]/90 bg-[#FBF9F4]/90 backdrop-blur-md">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3.5">
             <div className="flex items-center gap-3">
               <Link href="/" className="font-serif text-2xl font-bold tracking-tight text-[#161816]">
                 renta<span className="text-[#10B981]">.</span>
@@ -29,24 +37,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </span>
             </div>
 
-            <nav className="flex items-center gap-1 rounded-full border border-[#E6E0D3] bg-white p-1 shadow-xs">
-              <Link
-                href="/"
-                className="rounded-full px-4 py-1.5 text-sm font-medium text-[#2A2D2A] transition hover:bg-[#F3EFE6] hover:text-[#134E3A]"
-              >
-                Calculadora
-              </Link>
-              <Link
-                href="/subida-salarial"
-                className="rounded-full px-4 py-1.5 text-sm font-medium text-[#2A2D2A] transition hover:bg-[#F3EFE6] hover:text-[#134E3A]"
-              >
-                Subida salarial
-              </Link>
+            <nav className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#E6E0D3] bg-white p-1 shadow-xs">
+              {NAV.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium text-[#2A2D2A] transition hover:bg-[#F3EFE6] hover:text-[#134E3A]"
+                >
+                  {item.label}
+                </Link>
+              ))}
             </nav>
           </div>
         </header>
 
-        <div className="mx-auto max-w-6xl px-5 pb-28 pt-8 md:pt-12">
+        <div className="mx-auto max-w-7xl px-5 pb-28 pt-8">
           <main>{children}</main>
 
           <footer className="mt-14 border-t border-[#E6E0D3] pt-6">

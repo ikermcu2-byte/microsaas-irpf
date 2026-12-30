@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { calcular, deCada100, brutoParaNeto, CCAA, type Perfil } from '@/lib/tax-engine/engine';
-import { Numero, Situacion, Conclusiones, DonutGrafico, eur } from './ui';
+import { Numero, Situacion, DonutGrafico, eur } from './ui';
 
 export default function Calculadora() {
   const [p, setP] = useState<Perfil>({ bruto: 30000, ccaa: 'madrid', hijos: 0, menores3: 0 });
@@ -15,7 +15,6 @@ export default function Calculadora() {
     setAviso('');
   };
 
-  // El enlace usa "#": esos datos no se envían al servidor.
   useEffect(() => {
     const q = new URLSearchParams(location.hash.slice(1));
     const num = (k: string, max: number) => Math.min(max, Math.max(0, Number(q.get(k)) || 0));
@@ -28,6 +27,7 @@ export default function Calculadora() {
   const bruto = inverso ? brutoParaNeto(deseado * pagas, p) : p.bruto;
   const perfil = { ...p, bruto };
   const r = calcular(perfil);
+  const nombreCcaa = CCAA.find((c) => c.id === p.ccaa)?.nombre ?? 'Madrid';
 
   const compartir = async () => {
     const q = new URLSearchParams(Object.entries({ ...perfil, pagas }).map(([k, v]) => [k, String(v)]));
@@ -42,10 +42,21 @@ export default function Calculadora() {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-12">
-      {/* Columna izquierda: formulario */}
-      <section className="rounded-3xl border border-[#E6E0D3] bg-white p-6 shadow-sm lg:col-span-5 lg:p-7">
-        <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E8E3D8] bg-[#FAF8F3] p-1 text-sm">
+      {/* Barra lateral izquierda: configuración */}
+      <aside className="rounded-3xl border border-[#E6E0D3] bg-white p-6 shadow-sm lg:sticky lg:top-24 lg:col-span-4">
+        <div className="space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="font-serif text-lg font-semibold text-[#161816]">Configuración</h2>
+            <button
+              type="button"
+              onClick={compartir}
+              className="text-xs font-medium text-[#134E3A] underline-offset-2 hover:underline"
+            >
+              Compartir
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1 rounded-2xl border border-[#E8E3D8] bg-[#FAF8F3] p-1 text-xs">
             {(
               [
                 ['Tengo un bruto', false],
@@ -57,7 +68,7 @@ export default function Calculadora() {
                 type="button"
                 aria-pressed={inverso === v}
                 onClick={() => setInverso(v)}
-                className="rounded-xl px-3 py-2.5 font-medium text-[#5F5B52] transition aria-pressed:bg-[#134E3A] aria-pressed:text-white aria-pressed:shadow-sm"
+                className="rounded-xl px-2.5 py-2 font-medium text-[#5F5B52] transition aria-pressed:bg-[#134E3A] aria-pressed:text-white aria-pressed:shadow-xs"
               >
                 {texto}
               </button>
@@ -66,7 +77,7 @@ export default function Calculadora() {
 
           {inverso ? (
             <Numero
-              etiqueta="¿Cuánto quieres cobrar neto por paga?"
+              etiqueta="Neto deseado por paga"
               valor={deseado}
               max={50000}
               sliderMax={6000}
@@ -86,15 +97,15 @@ export default function Calculadora() {
           )}
 
           <div className="space-y-1.5">
-            <span className="block text-sm font-medium text-[#2A2D2A]">Número de pagas</span>
-            <div className="grid grid-cols-2 gap-2 text-sm">
-              {[12, 14].map((n) => (
+            <span className="block text-sm font-medium text-[#2A2D2A]">Pagas</span>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              {[14, 12].map((n) => (
                 <button
                   key={n}
                   type="button"
                   aria-pressed={pagas === n}
                   onClick={() => setPagas(n)}
-                  className="rounded-2xl border border-[#DFD9CB] bg-[#FAF8F3] px-4 py-2.5 font-medium text-[#2A2D2A] transition hover:border-[#134E3A]/50 aria-pressed:border-[#134E3A] aria-pressed:bg-[#EFF6F2] aria-pressed:text-[#134E3A]"
+                  className="rounded-xl border border-[#DFD9CB] bg-[#FAF8F3] px-3 py-2 font-medium text-[#2A2D2A] transition hover:border-[#134E3A]/50 aria-pressed:border-[#134E3A] aria-pressed:bg-[#EFF6F2] aria-pressed:text-[#134E3A]"
                 >
                   {n} pagas{n === 14 ? ' (extras)' : ''}
                 </button>
@@ -103,77 +114,141 @@ export default function Calculadora() {
           </div>
 
           <Situacion p={p} cambiar={cambiar} />
-        </div>
-      </section>
-
-      {/* Columna derecha: resultados */}
-      <section
-        aria-live="polite"
-        className="space-y-6 rounded-3xl border border-[#E6E0D3] bg-white p-6 shadow-sm lg:col-span-7 lg:p-8"
-      >
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <p className="text-sm font-medium text-[#5F5B52]">
-              {inverso ? 'Tienes que pedir, en bruto al año' : 'Tu sueldo neto por paga, de media'}
-            </p>
-            {!inverso && (
-              <span className="rounded-full bg-[#EFF6F2] px-2.5 py-0.5 text-xs font-medium text-[#134E3A]">
-                en {pagas} pagas
-              </span>
-            )}
-          </div>
-          <p className="font-serif text-5xl font-semibold tracking-tight tabular-nums text-[#134E3A] sm:text-6xl">
-            {eur(inverso ? bruto : r.neto / pagas)}
-          </p>
-          {bruto > 0 && (
-            <p className="text-sm text-[#6B665B]">
-              Al año: <strong className="font-semibold text-[#161816]">{eur(r.neto)} netos</strong> sobre {eur(bruto)}{' '}
-              brutos.
-            </p>
-          )}
-        </div>
-
-        {bruto > 0 && (
-          <>
-            <div className="border-t border-[#EFECE4] pt-6">
-              <DonutGrafico neto={r.neto} irpf={r.irpf} ss={r.ss} />
-            </div>
-
-            <Conclusiones
-              lista={[
-                `De tu sueldo bruto, el IRPF se lleva un ${(r.tipoEfectivo * 100).toFixed(1).replace('.', ',')} %.`,
-                `Si ganas 100 € brutos más, te quedan unos ${eur(deCada100(perfil))}.`,
-                r.irpf === 0
-                  ? 'Con estos datos no pagas IRPF al hacer la declaración. Tu nómina puede retenerte algo que después recuperarías.'
-                  : 'Es el IRPF anual estimado. La retención de tu nómina puede ser distinta y ajustarse en la declaración.',
-              ]}
-            />
-          </>
-        )}
-
-        <div className="flex flex-col gap-3 border-t border-[#EFECE4] pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <Link
-            href="/subida-salarial"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#DFD9CB] bg-[#FAF8F3] px-4 py-2.5 text-sm font-medium text-[#2A2D2A] transition hover:border-[#134E3A] hover:text-[#134E3A]"
-          >
-            Simular una subida salarial →
-          </Link>
 
           <button
             type="button"
             onClick={compartir}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#134E3A] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#0E3B2B]"
+            className="w-full rounded-2xl bg-[#134E3A] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#0E3B2B]"
           >
-            Compartir simulación
+            Copiar enlace de simulación
           </button>
-        </div>
 
-        {aviso && (
-          <p role="status" className="break-all rounded-xl bg-[#F2F7F4] px-3.5 py-2 text-xs font-medium text-[#134E3A]">
-            {aviso}
-          </p>
-        )}
-      </section>
+          {aviso && (
+            <p role="status" className="break-all rounded-xl bg-[#F2F7F4] px-3 py-2 text-xs font-medium text-[#134E3A]">
+              {aviso}
+            </p>
+          )}
+        </div>
+      </aside>
+
+      {/* Área principal derecha */}
+      <div className="space-y-6 lg:col-span-8">
+        {/* Tarjeta principal de resultado */}
+        <section
+          aria-live="polite"
+          className="space-y-6 rounded-3xl border border-[#E6E0D3] bg-white p-6 shadow-sm sm:p-8"
+        >
+          <div className="grid items-center gap-6 md:grid-cols-12">
+            <div className="space-y-2 md:col-span-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#6B665B]">
+                {inverso ? 'Bruto anual necesario' : 'Tu neto mensual'}
+              </p>
+              <div className="flex flex-wrap items-baseline gap-2">
+                <p className="font-serif text-5xl font-semibold tracking-tight tabular-nums text-[#134E3A]">
+                  {eur(inverso ? bruto : r.neto / pagas)}
+                </p>
+                {!inverso && <span className="text-sm font-medium text-[#6B665B]">/ paga</span>}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="rounded-full bg-[#EFF6F2] px-3 py-1 text-xs font-medium text-[#134E3A]">
+                  Al año: {eur(r.neto)} netos
+                </span>
+                <span className="rounded-full bg-[#FAF8F3] px-3 py-1 text-xs font-medium text-[#5F5B52]">
+                  {pagas} pagas · {nombreCcaa}
+                </span>
+              </div>
+            </div>
+
+            <div className="md:col-span-7 md:border-l md:border-[#EFECE4] md:pl-6">
+              {bruto > 0 && <DonutGrafico neto={r.neto} irpf={r.irpf} ss={r.ss} />}
+            </div>
+          </div>
+
+          {bruto > 0 && (
+            <div className="rounded-2xl border border-[#D8E5DD] bg-[#F2F7F4] px-4 py-3 text-sm text-[#25352E]">
+              <span className="font-semibold text-[#134E3A]">Tipo efectivo IRPF:</span>{' '}
+              {(r.tipoEfectivo * 100).toFixed(1).replace('.', ',')} % ·{' '}
+              <span className="font-semibold text-[#134E3A]">Marginal práctico:</span> si ganas 100 € brutos más, te
+              quedan unos <strong className="font-semibold">{eur(deCada100(perfil))}</strong> netos.
+            </div>
+          )}
+        </section>
+
+        {/* Dos tarjetas de vista rápida debajo */}
+        <div className="grid gap-6 md:grid-cols-2">
+          <Link
+            href="/comparador"
+            className="group flex flex-col justify-between rounded-3xl border border-[#E6E0D3] bg-white p-6 shadow-sm transition hover:border-[#134E3A]/50"
+          >
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="font-serif text-lg font-semibold text-[#161816]">Comparador 2026 vs 2027</h3>
+                  <p className="text-xs text-[#6B665B]">Evolución del neto estimado en {nombreCcaa}</p>
+                </div>
+                <span className="text-[#134E3A] transition group-hover:translate-x-0.5">→</span>
+              </div>
+
+              <div className="space-y-2.5 pt-2 text-xs">
+                <div>
+                  <div className="mb-1 flex justify-between font-medium">
+                    <span>2026 (actual)</span>
+                    <span className="tabular-nums">{eur(r.neto / pagas)} / paga</span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
+                    <div className="h-full w-4/5 rounded-full bg-[#10B981]" />
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-1 flex justify-between font-medium text-[#6B665B]">
+                    <span>2027</span>
+                    <span>Pendiente BOE</span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
+                    <div className="h-full w-4/5 rounded-full bg-[#CBD5E1]" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p className="mt-4 text-xs font-medium text-[#134E3A]">Abrir comparador completo →</p>
+          </Link>
+
+          <Link
+            href="/tramos"
+            className="group flex flex-col justify-between rounded-3xl border border-[#E6E0D3] bg-white p-6 shadow-sm transition hover:border-[#134E3A]/50"
+          >
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="font-serif text-lg font-semibold text-[#161816]">Desglose por tramos</h3>
+                  <p className="text-xs text-[#6B665B]">Cómo se reparten tus {eur(bruto)} brutos</p>
+                </div>
+                <span className="text-[#134E3A] transition group-hover:translate-x-0.5">→</span>
+              </div>
+
+              <div className="space-y-2.5 pt-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-[#5F5B52]">IRPF efectivo</span>
+                  <span className="font-semibold tabular-nums text-[#161816]">
+                    {(r.tipoEfectivo * 100).toFixed(1).replace('.', ',')} %
+                  </span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
+                  <div
+                    className="h-full rounded-full bg-[#D97706]"
+                    style={{ width: `${Math.min(100, r.tipoEfectivo * 220)}%` }}
+                  />
+                </div>
+                <p className="text-[#6B665B]">
+                  Subir de tramo nunca te hace cobrar menos: el porcentaje alto solo aplica a la parte que entra en ese
+                  escalón.
+                </p>
+              </div>
+            </div>
+            <p className="mt-4 text-xs font-medium text-[#134E3A]">Ver explicación por tramos →</p>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

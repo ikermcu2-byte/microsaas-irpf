@@ -1,7 +1,7 @@
 name: Vigilar BOE
 on:
   schedule:
-    - cron: '30 7 * * *'   # 07:30 UTC, cada día
+    - cron: '30 7 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,12 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with:
+          node-version: 22
       - run: node --test scripts/vigilar-boe.test.mjs
       - run: node scripts/vigilar-boe.mjs
       - name: Avisar
         if: hashFiles('hallazgos.md') != ''
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh issue create --title "BOE: cambios por revisar ($(date +%F))" --body-file hallazgos.md
       - name: Guardar la fecha

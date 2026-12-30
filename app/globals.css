@@ -1,2 +1,17 @@
 @import "tailwindcss";
-:root { color-scheme: light dark; }
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #fbf9f4;
+  background-image: radial-gradient(#d8d2c5 0.85px, transparent 0.85px);
+  background-size: 20px 20px;
+  color: #161816;
+}

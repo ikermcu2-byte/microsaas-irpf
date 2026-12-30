@@ -12,7 +12,6 @@ export const metadata: Metadata = {
   title: 'renta. — Calculadora IRPF 2026',
   description: 'Tu sueldo neto, claro y al momento.',
 };
-
 const NAV = [
   { href: '/', label: 'Calculadora' },
   { href: '/comparador', label: 'Comparador 26/27' },

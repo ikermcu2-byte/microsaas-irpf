@@ -9,9 +9,21 @@ export default function DatosRevisados() {
     boeRevisado: string | null;
   };
   return (
-    <p className="text-sm text-neutral-600 dark:text-neutral-400">
-      {datosVerificados ? `Datos fiscales revisados el ${formato(datosVerificados)}.` : 'Datos fiscales pendientes de revisión.'}
-      {boeRevisado && ` Último rastreo automático del BOE: ${formato(boeRevisado)}.`}
-    </p>
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium ${
+          datosVerificados
+            ? 'border-[#D8E5DD] bg-[#EFF6F2] text-[#134E3A]'
+            : 'border-[#EBD9BE] bg-[#FDF6EB] text-[#9A5B13]'
+        }`}
+      >
+        {datosVerificados ? `Datos revisados el ${formato(datosVerificados)}` : 'Datos fiscales pendientes de revisión'}
+      </span>
+      {boeRevisado && (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E0D3] bg-white px-3 py-1 text-[#5F5B52]">
+          Último rastreo del BOE: {formato(boeRevisado)}
+        </span>
+      )}
+    </div>
   );
 }

@@ -11,6 +11,9 @@ const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', wei
 export const metadata: Metadata = {
   title: 'renta. — Calculadora IRPF 2026',
   description: 'Tu sueldo neto, claro y al momento.',
+  verification: {
+    google: 'AQUÍ_TU_CÓDIGO',
+  },
 };
 const NAV = [
   { href: '/', label: 'Calculadora' },

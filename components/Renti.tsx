@@ -12,8 +12,9 @@ export default function Renti() {
   ]);
   const fin = useRef<HTMLDivElement>(null);
 
-  useEffect(() => fin.current?.scrollIntoView({ block: 'nearest' }), [mensajes, abierto]);
-
+  useEffect(() => {
+  fin.current?.scrollIntoView({ block: 'nearest' });
+}, [mensajes, abierto]);
   const enviar = (pregunta: string) => {
     if (!pregunta.trim()) return;
     setMensajes((m) => [...m, { de: 'tu', texto: pregunta }, { de: 'renti', texto: responder(pregunta) }]);

@@ -1,0 +1,199 @@
+'use client';
+
+import { useCalculadora } from './CalculadoraProvider';
+
+interface EstimadorRentaProps {
+  brutoAnual: number;
+  irpfAnualEstimado: number; // cuota de IRPF que corresponde pagar según tu motor
+  tipoEfectivoEstimado: number; // porcentaje, ej. 16.4
+}
+
+const fmt = (n: number) =>
+  new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  }).format(Math.abs(n));
+
+export default function EstimadorRenta({
+  brutoAnual,
+  irpfAnualEstimado,
+  tipoEfectivoEstimado,
+}: EstimadorRentaProps) {
+  const { estado, actualizar, actualizarDeduccion } = useCalculadora();
+
+  const { retencionModo, retencionManual, deducciones } = estado;
+
+  // Valor que se usa para el cálculo (si el usuario no ha escrito nada, usa el estimado)
+  const valorPorDefecto =
+    retencionModo === 'porcentaje'
+      ? Number(tipoEfectivoEstimado.toFixed(1))
+      : Math.round(irpfAnualEstimado);
+
+  const valorActivo = retencionManual ?? valorPorDefecto;
+
+  const irpfRetenido =
+    retencionModo === 'porcentaje'
+      ? (brutoAnual * valorActivo) / 100
+      : valorActivo;
+
+  // Positivo = te han retenido de más (a devolver). Negativo = a pagar.
+  const resultado = Math.round(irpfRetenido - irpfAnualEstimado);
+  const esDevolver = resultado > 0;
+  const esPagar = resultado < 0;
+
+  const hayModificadores = Object.values(deducciones).some(Boolean);
+
+  return (
+    <section className="mt-6 rounded-2xl border border-[#E6E4DC] bg-white p-6 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="font-serif text-xl font-semibold text-[#1A1A1A]">
+            Estimador de la Renta
+          </h3>
+          <p className="mt-1 text-sm text-[#5A5A55]">
+            Compara el IRPF que te corresponde con el que te han retenido en nómina.
+          </p>
+        </div>
+        <span className="rounded-full bg-[#F3F2EC] px-3 py-1 text-xs font-medium text-[#5A5A55]">
+          Estimación orientativa
+        </span>
+      </div>
+
+      {/* Entrada de retención */}
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-[#2C2C2A]">
+            IRPF retenido en tu nómina
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="number"
+              min={0}
+              step={retencionModo === 'porcentaje' ? 0.1 : 50}
+              value={retencionManual === null ? valorPorDefecto : retencionManual}
+              onChange={(e) => {
+                const v = e.target.value;
+                actualizar('retencionManual', v === '' ? null : Math.max(0, Number(v)));
+              }}
+              className="w-full rounded-xl border border-[#DAD7CE] bg-[#FAF9F5] px-3.5 py-2.5 text-sm text-[#1A1A1A] outline-none focus:border-[#2E6B4E]"
+            />
+            <div className="flex shrink-0 overflow-hidden rounded-xl border border-[#DAD7CE]">
+              <button
+                type="button"
+                onClick={() => {
+                  actualizar('retencionModo', 'porcentaje');
+                  actualizar('retencionManual', null);
+                }}
+                className={`px-3 py-2 text-sm font-medium transition ${
+                  retencionModo === 'porcentaje'
+                    ? 'bg-[#2E6B4E] text-white'
+                    : 'bg-white text-[#5A5A55] hover:bg-[#F3F2EC]'
+                }`}
+              >
+                %
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  actualizar('retencionModo', 'euros');
+                  actualizar('retencionManual', null);
+                }}
+                className={`px-3 py-2 text-sm font-medium transition ${
+                  retencionModo === 'euros'
+                    ? 'bg-[#2E6B4E] text-white'
+                    : 'bg-white text-[#5A5A55] hover:bg-[#F3F2EC]'
+                }`}
+              >
+                €
+              </button>
+            </div>
+          </div>
+          {retencionManual !== null && (
+            <button
+              type="button"
+              onClick={() => actualizar('retencionManual', null)}
+              className="mt-1.5 text-xs text-[#2E6B4E] underline hover:opacity-80"
+            >
+              Volver a la retención estimada ({tipoEfectivoEstimado.toFixed(1)} %)
+            </button>
+          )}
+        </div>
+
+        {/* Resultado visual */}
+        <div
+          className={`flex flex-col justify-center rounded-xl border px-4 py-3 ${
+            esDevolver
+              ? 'border-[#B8DEC9] bg-[#EFF8F3]'
+              : esPagar
+              ? 'border-[#F1C9C4] bg-[#FDF2F1]'
+              : 'border-[#E6E4DC] bg-[#FAF9F5]'
+          }`}
+        >
+          <span className="text-xs font-medium uppercase tracking-wide text-[#5A5A55]">
+            Resultado estimado
+          </span>
+          <div
+            className={`mt-0.5 text-2xl font-bold ${
+              esDevolver
+                ? 'text-[#1F6A45]'
+                : esPagar
+                ? 'text-[#B23A2E]'
+                : 'text-[#2C2C2A]'
+            }`}
+          >
+            {esDevolver && `+${fmt(resultado)} a devolver`}
+            {esPagar && `-${fmt(resultado)} a pagar`}
+            {!esDevolver && !esPagar && '0 € (cuadrada)'}
+          </div>
+          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#5A5A55]">
+            <span>
+              Te corresponde: <strong className="text-[#1A1A1A]">{fmt(irpfAnualEstimado)}</strong>
+            </span>
+            <span>
+              Retenido: <strong className="text-[#1A1A1A]">{fmt(irpfRetenido)}</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Deducciones frecuentes (solo orientativas) */}
+      <div className="mt-5 border-t border-[#ECEAE3] pt-4">
+        <p className="mb-2.5 text-xs font-medium text-[#5A5A55]">
+          Marca si te aplica alguno de estos casos (no alteran el importe de arriba porque dependen de tus datos exactos):
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {[
+            ['planPensiones', 'Aportaciones a plan de pensiones'],
+            ['hipotecaPre2013', 'Hipoteca anterior a 2013'],
+            ['alquilerAutonomico', 'Deducción autonómica de alquiler'],
+            ['segundoPagador', 'He tenido dos o más pagadores'],
+          ].map(([clave, texto]) => {
+            const k = clave as keyof typeof deducciones;
+            return (
+              <label
+                key={k}
+                className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#ECEAE3] bg-[#FAF9F5] px-3 py-2 text-xs text-[#2C2C2A]"
+              >
+                <input
+                  type="checkbox"
+                  checked={deducciones[k]}
+                  onChange={(e) => actualizarDeduccion(k, e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[#2E6B4E]"
+                />
+                {texto}
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Aviso obligatorio */}
+      <p className="mt-4 rounded-xl bg-[#FAF9F5] px-3.5 py-2.5 text-xs leading-relaxed text-[#5A5A55]">
+        <strong>Aviso:</strong> este resultado es una <strong>estimación orientativa</strong> y no sustituye al borrador de la Agencia Tributaria. El importe real puede variar por deducciones autonómicas, planes de pensiones, hipoteca anterior a 2013, segundo pagador u otras rentas.
+        {hayModificadores &&
+          ' Has marcado situaciones adicionales que podrían cambiar el resultado final a tu favor o en contra.'}
+      </p>
+    </section>
+  );
+}

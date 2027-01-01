@@ -1,3 +1,4 @@
+import { CalculadoraProvider } from '@/components/CalculadoraProvider';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Inter, Fraunces } from 'next/font/google';
@@ -53,9 +54,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <div className="mx-auto max-w-7xl px-5 pb-28 pt-8">
-          <main>{children}</main>
-
+       <div className="mx-auto max-w-7xl px-5 pb-28 pt-8">
+  <CalculadoraProvider>
+    {children}
+  </CalculadoraProvider>
           <footer className="mt-14 border-t border-[#E6E0D3] pt-6">
             <div className="flex flex-col gap-3 text-sm text-[#5F5B52]">
               <DatosRevisados />

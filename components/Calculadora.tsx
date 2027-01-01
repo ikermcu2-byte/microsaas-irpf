@@ -3,7 +3,17 @@ import { useCalculadora } from '@/components/CalculadoraProvider';
 import EstimadorRenta from '@/components/EstimadorRenta';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { calcular, deCada100, brutoParaNeto, CCAA, type Perfil } from '@/lib/tax-engine/engine';
+import {
+  calcular,
+  deCada100,
+  brutoParaNeto,
+  CCAA,
+  type GradoDiscapacidad,
+  type Perfil,
+  type RangoEdad,
+  type SituacionFamiliar,
+  type TipoContrato,
+} from '@/lib/tax-engine/engine';
 import { Numero, Situacion, DonutGrafico, eur } from './ui';
 
 export default function Calculadora() {
@@ -18,6 +28,10 @@ export default function Calculadora() {
     ccaa: estado.comunidad,
     hijos: estado.hijos,
     menores3: estado.menoresTres,
+    situacionFamiliar: estado.situacionFamiliar,
+    edad: estado.edad,
+    discapacidad: estado.discapacidad,
+    contrato: estado.contrato,
   };
 
   const cambiar = (c: Partial<Perfil>) => {
@@ -25,6 +39,10 @@ export default function Calculadora() {
     if (c.ccaa !== undefined) actualizar('comunidad', c.ccaa);
     if (c.hijos !== undefined) actualizar('hijos', c.hijos);
     if (c.menores3 !== undefined) actualizar('menoresTres', c.menores3);
+    if (c.situacionFamiliar !== undefined) actualizar('situacionFamiliar', c.situacionFamiliar);
+    if (c.edad !== undefined) actualizar('edad', c.edad);
+    if (c.discapacidad !== undefined) actualizar('discapacidad', c.discapacidad);
+    if (c.contrato !== undefined) actualizar('contrato', c.contrato);
     setAviso('');
   };
 
@@ -38,6 +56,22 @@ export default function Calculadora() {
     actualizar('hijos', num('hijos', 10));
     actualizar('menoresTres', num('menores3', 10));
     actualizar('pagas', q.get('pagas') === '14' ? 14 : 12);
+    const sit = q.get('situacionFamiliar') as SituacionFamiliar | null;
+    if (sit && ['individual', 'casado_sin_ingresos', 'monoparental'].includes(sit)) {
+      actualizar('situacionFamiliar', sit);
+    }
+    const ed = q.get('edad') as RangoEdad | null;
+    if (ed && ['menos65', '65a74', '75omas'].includes(ed)) {
+      actualizar('edad', ed);
+    }
+    const disc = q.get('discapacidad') as GradoDiscapacidad | null;
+    if (disc && ['ninguna', '33a64', '65omas'].includes(disc)) {
+      actualizar('discapacidad', disc);
+    }
+    const con = q.get('contrato') as TipoContrato | null;
+    if (con && ['indefinido', 'temporal_corto'].includes(con)) {
+      actualizar('contrato', con);
+    }
   }, []);
 
   const bruto = inverso ? brutoParaNeto(deseado * pagas, p) : p.bruto;
@@ -214,7 +248,8 @@ export default function Calculadora() {
           <EstimadorRenta
             brutoAnual={bruto}
             irpfAnualEstimado={r.irpf}
-            tipoEfectivoEstimado={r.tipoEfectivo * 100}
+            ssAnual={r.ss}
+            tipoRetencionEstimada={r.tipoRetencionEstimada * 100}
           />
         )}
 

@@ -7,6 +7,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import type {
+  GradoDiscapacidad,
+  RangoEdad,
+  SituacionFamiliar,
+  TipoContrato,
+} from '@/lib/tax-engine/engine';
 
 export type ModoSalario = 'bruto' | 'neto';
 export type ModoRetencion = 'porcentaje' | 'euros';
@@ -18,9 +24,14 @@ export interface EstadoCalculadora {
   comunidad: string;
   hijos: number;
   menoresTres: number;
+  // Situación personal (Modelo 145)
+  situacionFamiliar: SituacionFamiliar;
+  edad: RangoEdad;
+  discapacidad: GradoDiscapacidad;
+  contrato: TipoContrato;
   // Campos del estimador de devolución de la Renta
   retencionModo: ModoRetencion;
-  retencionManual: number | null; // null = usar la retención estimada por defecto
+  retencionManual: number | null;
   deducciones: {
     planPensiones: boolean;
     hipotecaPre2013: boolean;
@@ -36,6 +47,10 @@ export const ESTADO_INICIAL: EstadoCalculadora = {
   comunidad: 'madrid',
   hijos: 0,
   menoresTres: 0,
+  situacionFamiliar: 'individual',
+  edad: 'menos65',
+  discapacidad: 'ninguna',
+  contrato: 'indefinido',
   retencionModo: 'porcentaje',
   retencionManual: null,
   deducciones: {
@@ -68,48 +83,19 @@ export function CalculadoraProvider({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<EstadoCalculadora>(ESTADO_INICIAL);
   const [hidratado, setHidratado] = useState(false);
 
-  // Carga inicial en cliente: URL tiene prioridad sobre localStorage
   useEffect(() => {
     try {
-      const params = new URLSearchParams(window.location.search);
-      const hayParams =
-        params.has('salario') ||
-        params.has('bruto') ||
-        params.has('pagas') ||
-        params.has('ccaa') ||
-        params.has('comunidad');
-
-      if (hayParams) {
-        const salarioParam = Number(
-          params.get('salario') ?? params.get('bruto') ?? ESTADO_INICIAL.salario
-        );
-        const pagasParam = Number(params.get('pagas')) === 12 ? 12 : 14;
-        const modoParam = params.get('modo') === 'neto' ? 'neto' : 'bruto';
-
-        setEstado((prev) => ({
-          ...prev,
-          modo: modoParam,
-          salario: Number.isFinite(salarioParam) ? salarioParam : prev.salario,
-          pagas: pagasParam,
-          comunidad:
-            params.get('comunidad') ?? params.get('ccaa') ?? prev.comunidad,
-          hijos: Number(params.get('hijos') ?? prev.hijos) || 0,
-          menoresTres:
-            Number(params.get('menores') ?? prev.menoresTres) || 0,
-        }));
-      } else {
-        const guardado = window.localStorage.getItem(STORAGE_KEY);
-        if (guardado) {
-          const parsed = JSON.parse(guardado) as Partial<EstadoCalculadora>;
-          setEstado({
-            ...ESTADO_INICIAL,
-            ...parsed,
-            deducciones: {
-              ...ESTADO_INICIAL.deducciones,
-              ...(parsed.deducciones ?? {}),
-            },
-          });
-        }
+      const guardado = window.localStorage.getItem(STORAGE_KEY);
+      if (guardado) {
+        const parsed = JSON.parse(guardado) as Partial<EstadoCalculadora>;
+        setEstado({
+          ...ESTADO_INICIAL,
+          ...parsed,
+          deducciones: {
+            ...ESTADO_INICIAL.deducciones,
+            ...(parsed.deducciones ?? {}),
+          },
+        });
       }
     } catch {
       // Si localStorage falla o viene corrupto, se mantienen los valores iniciales
@@ -118,13 +104,12 @@ export function CalculadoraProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Guardado automático en localStorage cada vez que cambia el estado
   useEffect(() => {
     if (!hidratado) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
     } catch {
-      // Sin espacio o modo privado estricto
+      // Ignorar errores de cuota / modo privado
     }
   }, [estado, hidratado]);
 
@@ -146,11 +131,11 @@ export function CalculadoraProvider({ children }: { children: ReactNode }) {
     setEstado(ESTADO_INICIAL);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
-      if (window.location.search) {
+      if (window.location.search || window.location.hash) {
         window.history.replaceState({}, '', window.location.pathname);
       }
     } catch {
-      // Ignorar errores de entorno
+      // Ignorar
     }
   };
 

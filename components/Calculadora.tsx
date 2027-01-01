@@ -1,17 +1,30 @@
 'use client';
+import { useCalculadora } from '@/components/CalculadoraProvider';
+import EstimadorRenta from '@/components/EstimadorRenta';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { calcular, deCada100, brutoParaNeto, CCAA, type Perfil } from '@/lib/tax-engine/engine';
 import { Numero, Situacion, DonutGrafico, eur } from './ui';
 
 export default function Calculadora() {
-  const [p, setP] = useState<Perfil>({ bruto: 30000, ccaa: 'madrid', hijos: 0, menores3: 0 });
-  const [inverso, setInverso] = useState(false);
+  const { estado, actualizar, restablecerDatos } = useCalculadora();
   const [deseado, setDeseado] = useState(2000);
-  const [pagas, setPagas] = useState(12);
   const [aviso, setAviso] = useState('');
+
+  const inverso = estado.modo === 'neto';
+  const pagas = estado.pagas;
+  const p: Perfil = {
+    bruto: estado.salario,
+    ccaa: estado.comunidad,
+    hijos: estado.hijos,
+    menores3: estado.menoresTres,
+  };
+
   const cambiar = (c: Partial<Perfil>) => {
-    setP((a) => ({ ...a, ...c }));
+    if (c.bruto !== undefined) actualizar('salario', c.bruto);
+    if (c.ccaa !== undefined) actualizar('comunidad', c.ccaa);
+    if (c.hijos !== undefined) actualizar('hijos', c.hijos);
+    if (c.menores3 !== undefined) actualizar('menoresTres', c.menores3);
     setAviso('');
   };
 
@@ -20,8 +33,11 @@ export default function Calculadora() {
     const num = (k: string, max: number) => Math.min(max, Math.max(0, Number(q.get(k)) || 0));
     if (!q.has('bruto')) return;
     const ccaa = CCAA.some((c) => c.id === q.get('ccaa')) ? q.get('ccaa')! : 'madrid';
-    setP({ bruto: num('bruto', 1_000_000), ccaa, hijos: num('hijos', 10), menores3: num('menores3', 10) });
-    if (q.get('pagas') === '14') setPagas(14);
+    actualizar('salario', num('bruto', 1_000_000));
+    actualizar('comunidad', ccaa);
+    actualizar('hijos', num('hijos', 10));
+    actualizar('menoresTres', num('menores3', 10));
+    actualizar('pagas', q.get('pagas') === '14' ? 14 : 12);
   }, []);
 
   const bruto = inverso ? brutoParaNeto(deseado * pagas, p) : p.bruto;
@@ -37,6 +53,15 @@ export default function Calculadora() {
       setAviso('Enlace copiado. Incluye tu sueldo y tu situación.');
     } catch {
       setAviso(url);
+    }
+  };
+
+  const resetear = () => {
+    restablecerDatos();
+    setDeseado(2000);
+    setAviso('');
+    if (location.hash) {
+      history.replaceState({}, '', location.pathname + location.search);
     }
   };
 
@@ -67,7 +92,7 @@ export default function Calculadora() {
                 key={texto}
                 type="button"
                 aria-pressed={inverso === v}
-                onClick={() => setInverso(v)}
+                onClick={() => actualizar('modo', v ? 'neto' : 'bruto')}
                 className="rounded-xl px-2.5 py-2 font-medium text-[#5F5B52] transition aria-pressed:bg-[#134E3A] aria-pressed:text-white aria-pressed:shadow-xs"
               >
                 {texto}
@@ -99,12 +124,12 @@ export default function Calculadora() {
           <div className="space-y-1.5">
             <span className="block text-sm font-medium text-[#2A2D2A]">Pagas</span>
             <div className="grid grid-cols-2 gap-2 text-xs">
-              {[14, 12].map((n) => (
+              {([14, 12] as const).map((n) => (
                 <button
                   key={n}
                   type="button"
                   aria-pressed={pagas === n}
-                  onClick={() => setPagas(n)}
+                  onClick={() => actualizar('pagas', n)}
                   className="rounded-xl border border-[#DFD9CB] bg-[#FAF8F3] px-3 py-2 font-medium text-[#2A2D2A] transition hover:border-[#134E3A]/50 aria-pressed:border-[#134E3A] aria-pressed:bg-[#EFF6F2] aria-pressed:text-[#134E3A]"
                 >
                   {n} pagas{n === 14 ? ' (extras)' : ''}
@@ -122,6 +147,16 @@ export default function Calculadora() {
           >
             Copiar enlace de simulación
           </button>
+
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={resetear}
+              className="text-xs text-[#6B665B] underline underline-offset-2 transition hover:text-[#161816]"
+            >
+              Restablecer datos
+            </button>
+          </div>
 
           {aviso && (
             <p role="status" className="break-all rounded-xl bg-[#F2F7F4] px-3 py-2 text-xs font-medium text-[#134E3A]">
@@ -173,6 +208,15 @@ export default function Calculadora() {
             </div>
           )}
         </section>
+
+        {/* Estimador de devolución / pago de la Renta */}
+        {bruto > 0 && (
+          <EstimadorRenta
+            brutoAnual={bruto}
+            irpfAnualEstimado={r.irpf}
+            tipoEfectivoEstimado={r.tipoEfectivo * 100}
+          />
+        )}
 
         {/* Dos tarjetas de vista rápida debajo */}
         <div className="grid gap-6 md:grid-cols-2">

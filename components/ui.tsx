@@ -1,5 +1,12 @@
 'use client';
-import { CCAA, type Perfil } from '@/lib/tax-engine/engine';
+import {
+  CCAA,
+  type GradoDiscapacidad,
+  type Perfil,
+  type RangoEdad,
+  type SituacionFamiliar,
+  type TipoContrato,
+} from '@/lib/tax-engine/engine';
 
 export const eur = (n: number) =>
   new Intl.NumberFormat('es-ES', {
@@ -85,10 +92,10 @@ export function Situacion({ p, cambiar }: { p: Perfil; cambiar: (c: Partial<Perf
 
       <details className="group rounded-2xl border border-[#E8E3D8] bg-[#FAF8F3] px-4 py-3 text-sm">
         <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-[#2A2D2A]">
-          <span>Afinar resultado (hijos a cargo)</span>
+          <span>Situación personal e hijos</span>
           <span className="text-[#7A756A] transition group-open:rotate-180">▾</span>
         </summary>
-        <div className="mt-4 space-y-3 border-t border-[#E8E3D8] pt-4">
+        <div className="mt-4 space-y-3.5 border-t border-[#E8E3D8] pt-4">
           <div className="grid grid-cols-2 gap-3">
             <Numero
               etiqueta="Hijos a cargo"
@@ -103,6 +110,64 @@ export function Situacion({ p, cambiar }: { p: Perfil; cambiar: (c: Partial<Perf
               cambiar={(n) => cambiar({ menores3: Math.floor(n) })}
             />
           </div>
+
+          <label className="block space-y-1 text-xs">
+            <span className="font-medium text-[#2A2D2A]">Situación familiar</span>
+            <select
+              value={p.situacionFamiliar ?? 'individual'}
+              onChange={(e) =>
+                cambiar({ situacionFamiliar: e.target.value as SituacionFamiliar })
+              }
+              className="w-full cursor-pointer rounded-xl border border-[#DFD9CB] bg-white px-3 py-2 text-xs text-[#161816] focus:border-[#134E3A] focus:outline-none"
+            >
+              <option value="individual">Individual / soltero / ambos trabajan</option>
+              <option value="casado_sin_ingresos">Casado (cónyuge &lt; 1.500 €/año)</option>
+              <option value="monoparental">Monoparental (hijos a cargo)</option>
+            </select>
+          </label>
+
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block space-y-1 text-xs">
+              <span className="font-medium text-[#2A2D2A]">Edad</span>
+              <select
+                value={p.edad ?? 'menos65'}
+                onChange={(e) => cambiar({ edad: e.target.value as RangoEdad })}
+                className="w-full cursor-pointer rounded-xl border border-[#DFD9CB] bg-white px-3 py-2 text-xs text-[#161816] focus:border-[#134E3A] focus:outline-none"
+              >
+                <option value="menos65">Menos de 65</option>
+                <option value="65a74">65 a 74 años</option>
+                <option value="75omas">75 años o más</option>
+              </select>
+            </label>
+
+            <label className="block space-y-1 text-xs">
+              <span className="font-medium text-[#2A2D2A]">Discapacidad</span>
+              <select
+                value={p.discapacidad ?? 'ninguna'}
+                onChange={(e) =>
+                  cambiar({ discapacidad: e.target.value as GradoDiscapacidad })
+                }
+                className="w-full cursor-pointer rounded-xl border border-[#DFD9CB] bg-white px-3 py-2 text-xs text-[#161816] focus:border-[#134E3A] focus:outline-none"
+              >
+                <option value="ninguna">Ninguna</option>
+                <option value="33a64">33 % a 64 %</option>
+                <option value="65omas">65 % o más</option>
+              </select>
+            </label>
+          </div>
+
+          <label className="block space-y-1 text-xs">
+            <span className="font-medium text-[#2A2D2A]">Tipo de contrato</span>
+            <select
+              value={p.contrato ?? 'indefinido'}
+              onChange={(e) => cambiar({ contrato: e.target.value as TipoContrato })}
+              className="w-full cursor-pointer rounded-xl border border-[#DFD9CB] bg-white px-3 py-2 text-xs text-[#161816] focus:border-[#134E3A] focus:outline-none"
+            >
+              <option value="indefinido">Indefinido o ≥ 1 año</option>
+              <option value="temporal_corto">Temporal &lt; 1 año (mín. 2 % IRPF)</option>
+            </select>
+          </label>
+
           <p className="text-xs leading-relaxed text-[#6B665B]">
             Se supone que aplicas el mínimo por hijos al 100 %. Si lo repartes con el otro progenitor, tu IRPF será
             mayor.
